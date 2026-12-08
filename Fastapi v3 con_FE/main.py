@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from models import product
 from database import session, engine
 import database_models
@@ -6,6 +7,13 @@ from sqlalchemy.orm import Session
 
 app = FastAPI()
 
+##frontend connect CORS
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+)
 database_models.Base.metadata.create_all(bind=engine)
 #greetings
 @app.get("/greeting")
@@ -43,7 +51,7 @@ def init_db():
 init_db()
 
 #getting all products
-@app.get("/list_products")
+@app.get("/products")
 
 def get_all_products(db:Session = Depends(get_db)):
     db_products = db.query(database_models.Product).all()
@@ -51,7 +59,7 @@ def get_all_products(db:Session = Depends(get_db)):
 
 
 #getting product by id
-@app.get("/product/{id}")
+@app.get("/products/{id}")
 def get_product_by_id(id:int, db:Session = Depends(get_db)):
     product = db.query(database_models.Product).filter(database_models.Product.id == id).first()
     if product:
@@ -60,7 +68,7 @@ def get_product_by_id(id:int, db:Session = Depends(get_db)):
 
 
 #adding new product
-@app.post("/add_new_product")
+@app.post("/products")
 
 def add_new_product(new_product: product, db:Session = Depends(get_db)):
     db.add(database_models.Product(**new_product.model_dump()))
@@ -69,7 +77,7 @@ def add_new_product(new_product: product, db:Session = Depends(get_db)):
 
 
 #Update the product
-@app.put("/product/{id}")
+@app.put("/products/{id}")
 def update_product(id:int, updated_product: product , db:Session = Depends(get_db)):
     product = db.query(database_models.Product).filter(database_models.Product.id == id).first()
     if product:
@@ -84,7 +92,7 @@ def update_product(id:int, updated_product: product , db:Session = Depends(get_d
 
 
 #Delete the product by id
-@app.delete("/product/{id}")
+@app.delete("/products/{id}")
 def delete_product(id: int, db:Session = Depends(get_db)):
     product = db.query(database_models.Product).filter(database_models.Product.id == id).first()
     if product:
